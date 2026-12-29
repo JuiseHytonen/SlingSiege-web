@@ -40,7 +40,17 @@
 
     const canvas = document.getElementById("view"), loading = document.getElementById("loading");
     const note = document.getElementById("note"), fill = document.getElementById("fill");
-    function fail(text) { note.textContent = text; loading.style.display = ""; }
+    let ready = false;
+    async function fail(text) {
+      loading.style.display = "";
+      note.textContent = text;
+      // After an update a browser can still hold the old page, whose game files are gone. Get the new page, once.
+      if (ready || Date.now() - (sessionStorage.refreshed || 0) < 60000) return;
+      sessionStorage.refreshed = Date.now();
+      note.textContent = "Updating";
+      try { await fetch(location.href, { cache: "reload" }); } catch (e) { /* offline: the reload will tell */ }
+      location.reload();
+    }
 
     // The level editor uses the right and middle buttons and Ctrl shortcuts.
     addEventListener("contextmenu", e => e.preventDefault());
@@ -49,7 +59,6 @@
 
     // Browsers go full screen only on a tap, so phones that can (not iPhones) get a "Tap to start" before the menu.
     const wantsFull = IS_PHONE && !!document.documentElement.requestFullscreen;
-    let ready = false;
     if (wantsFull) addEventListener("touchend", async () => {
       if (ready) loading.style.display = "none";
       if (document.fullscreenElement) return;
