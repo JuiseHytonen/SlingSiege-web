@@ -11,19 +11,21 @@
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #364a6c; color: #e3d9c2;
       font-family: system-ui, "Segoe UI", sans-serif; overscroll-behavior: none;
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: #364a6c; }
+    #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: #364a6c; }
     #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       text-align: center; background: linear-gradient(#364a6c, #8d8c8f 45%, #f0c186 78%, #33422d 78.2%, #202b1e); }
     #loading h1 { margin: 0; font-size: clamp(34px, 9vmin, 84px); font-style: italic; font-weight: 900; letter-spacing: .02em; text-shadow: 0 3px 12px #0007; }
     #bar { width: min(380px, 62vw); height: 16px; border: 3px solid #2b1c14; border-radius: 9px; background: #2b1c14; overflow: hidden; }
     #fill { height: 100%; width: 100%; background: #dfab4d; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
     #note { max-width: 80vw; min-height: 1.4em; text-shadow: 0 1px 4px #000a; }
+    .phone.ready #bar { visibility: hidden; }
+    .phone.ready #note { font-size: 26px; font-weight: 700; }
     #turn { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; font-size: 22px; background: #202b1eee; }
     @media (orientation: portrait) { .phone #turn { display: flex; } }
   </style>
 </head>
 <body>
-  <canvas id="game" tabindex="-1"></canvas>
+  <canvas id="view" tabindex="-1"></canvas>
   <div id="loading">
     <h1>SLING SIEGE</h1>
     <div id="bar"><div id="fill"></div></div>
@@ -36,7 +38,7 @@
       || (navigator.maxTouchPoints > 1 && matchMedia("(pointer: coarse)").matches) || /[?&]phone=1\b/.test(location.search);
     if (IS_PHONE) document.documentElement.classList.add("phone");
 
-    const canvas = document.getElementById("game"), loading = document.getElementById("loading");
+    const canvas = document.getElementById("view"), loading = document.getElementById("loading");
     const note = document.getElementById("note"), fill = document.getElementById("fill");
     function fail(text) { note.textContent = text; loading.style.display = ""; }
 
@@ -45,18 +47,22 @@
     canvas.addEventListener("mousedown", e => { if (e.button === 1) e.preventDefault(); });
     addEventListener("keydown", e => { if (e.ctrlKey && "sdhyza".includes(e.key.toLowerCase())) e.preventDefault(); });
 
-    // Phones: the first tap hides the browser's bars and locks landscape, where the browser allows it (not on iPhone).
-    if (IS_PHONE) addEventListener("touchend", async () => {
+    // Browsers go full screen only on a tap, so phones that can (not iPhones) get a "Tap to start" before the menu.
+    const wantsFull = IS_PHONE && !!document.documentElement.requestFullscreen;
+    let ready = false;
+    if (wantsFull) addEventListener("touchend", async () => {
+      if (ready) loading.style.display = "none";
+      if (document.fullscreenElement) return;
       try {
         await document.documentElement.requestFullscreen({ navigationUI: "hide" });
         await screen.orientation.lock("landscape");
       } catch (e) { /* plays fine without */ }
-    }, { once: true });
+    });
 
     const config = {
-      dataUrl: "Build/9b2bee7c742ddb2e8fa1328654f7ca5d.data",
-      frameworkUrl: "Build/c6229695cc36ca927c1ab15e2c44b9dc.framework.js",
-      codeUrl: "Build/8412eb2d8f933fb5311ad4532fe0ad34.wasm",
+      dataUrl: "Build/27777e8884568a60a2e056fe43db67ca.data",
+      frameworkUrl: "Build/dfba31e9dc577ead57c4a0f30477607f.framework.js",
+      codeUrl: "Build/1d5b318f11d4df7e0de72bf3030492ad.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "SlingSiege",
       productName: "SlingSiege",
@@ -66,14 +72,21 @@
       showBanner: (text, type) => { if (type === "error") fail(text); else console.warn(text); },
     };
     const loader = document.createElement("script");
-    loader.src = "Build/dd05f3240fdd0149d11d95afe4f3b030.loader.js";
+    loader.src = "Build/ad6be14ef280f764186444dcdedbbf6a.loader.js";
     loader.onerror = () => fail("The game could not be downloaded. Reload the page to try again.");
     loader.onload = () => {
       if (!document.createElement("canvas").getContext("webgl2")) return fail("This browser cannot show the game: it has no WebGL 2.");
       createUnityInstance(canvas, config, p => {
         fill.style.transform = `scaleX(${p})`;
         note.textContent = p < 0.9 ? `Loading ${Math.round(p * 100)}%` : "Starting";
-      }).then(game => { window.game = game; loading.style.display = "none"; canvas.focus(); }, e => fail(String(e)));
+      }).then(game => {
+        window.game = game;
+        ready = true;
+        document.documentElement.classList.add("ready");
+        if (wantsFull && !document.fullscreenElement) note.textContent = "Tap to start";
+        else loading.style.display = "none";
+        canvas.focus();
+      }, e => fail(String(e)));
     };
     document.body.appendChild(loader);
   </script>
