@@ -11,6 +11,7 @@
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #364a6c; color: #e3d9c2;
       font-family: system-ui, "Segoe UI", sans-serif; overscroll-behavior: none;
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    html, body, #loading, #turn { touch-action: none; } /* no zooming */
     #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: #364a6c; }
     #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       text-align: center; background: linear-gradient(#364a6c, #8d8c8f 45%, #f0c186 78%, #33422d 78.2%, #202b1e); }
@@ -51,6 +52,10 @@
       try { await fetch(location.href, { cache: "reload" }); } catch (e) { /* offline: the reload will tell */ }
       location.reload();
     }
+
+    // iPhones ignore the viewport's "no zooming", so pinches are stopped here too.
+    addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+    addEventListener("touchmove", e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 
     // The level editor uses the right and middle buttons and Ctrl shortcuts.
     addEventListener("contextmenu", e => e.preventDefault());
