@@ -153,9 +153,9 @@
     });
 
     const config = {
-      dataUrl: "Build/250af89459db0741db2bfa2e8334d43c.data",
+      dataUrl: "Build/eff175c98f76bce00b4fa1159b0a3792.data",
       frameworkUrl: "Build/d00cc1fccac1f51057dafc6851b08aed.framework.js",
-      codeUrl: "Build/7f0ce213baa527bf5cf16a2ace280f5e.wasm",
+      codeUrl: "Build/87090058ac7992c2ee827690a1c98a41.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "SlingSiege",
       productName: "SlingSiege",
@@ -165,7 +165,7 @@
       showBanner: (text, type) => { if (type === "error") fail(text); else console.warn(text); },
     };
     const loader = document.createElement("script");
-    loader.src = "Build/75b0d20db520dcec18f867dfdb690867.loader.js";
+    loader.src = "Build/40584f18ae0d45ef6178e6cdcb5e97dc.loader.js";
     loader.onerror = () => fail("The game could not be downloaded. Reload the page to try again.");
     loader.onload = () => {
       if (!document.createElement("canvas").getContext("webgl2")) return fail("This browser cannot show the game: it has no WebGL 2.");
