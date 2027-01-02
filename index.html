@@ -103,7 +103,7 @@
     function progress(p) { goal = Math.max(goal, p); if (!gliding) glide(); }
 
     const tips = ["Bring down the enemy king to win.", "Glass breaks easily. Granite hardly at all.", "Powder barrels blow up everything near them.",
-      "Scatter shot is good against guards.", "A bomb costs the most mana, so make it count.", "When time runs out, the one who did more damage wins."];
+      "A bomb costs the most mana, so make it count.", "When time runs out, the healthier king wins."];
     const tip = document.getElementById("tip");
     let tipAt = Math.floor(Math.random() * tips.length);
     tip.textContent = tips[tipAt];
@@ -181,9 +181,9 @@
     });
 
     const config = {
-      dataUrl: "Build/2d3ec26c7207ba971fca7ee42351bb17.data",
+      dataUrl: "Build/3c0677b06824985ce2eecb7114742175.data",
       frameworkUrl: "Build/d00cc1fccac1f51057dafc6851b08aed.framework.js",
-      codeUrl: "Build/a8f690d467be7014a64e0fb681c71992.wasm",
+      codeUrl: "Build/c2ccb5b35c44b30836bb08fadfaf5608.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "SlingSiege",
       productName: "SlingSiege",
@@ -193,7 +193,7 @@
       showBanner: (text, type) => { if (type === "error") fail(text); else console.warn(text); },
     };
     const loader = document.createElement("script");
-    loader.src = "Build/5f575f8980171f2bb90f5517f867d10f.loader.js";
+    loader.src = "Build/301796689f38f8267a668086f7da2d93.loader.js";
     loader.onerror = () => fail("The game could not be downloaded. Reload the page to try again.");
     loader.onload = () => {
       if (!document.createElement("canvas").getContext("webgl2")) return fail("This browser cannot show the game: it has no WebGL 2.");
